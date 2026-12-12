@@ -1,4 +1,4 @@
-# ZERO TRACE — Yaswanth Bala Sai
+# YASWANTH BALA SAI — Yaswanth Bala Sai
 
 A custom static portfolio focused on IT administration, networking, infrastructure and practical cybersecurity.
 
