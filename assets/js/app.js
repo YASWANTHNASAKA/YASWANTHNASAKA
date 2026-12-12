@@ -1,0 +1,52 @@
+(() => {
+  "use strict";
+  const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)];
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Intro boot sequence
+  const boot=$("#boot"),bar=$("#bootBar"),bootCopy=$("#bootCopy"),bootLog=$("#bootLog");
+  const bootSteps=[["CHECKING INTERFACE INTEGRITY","[ OK ] Interface modules loaded"],["LOADING OPERATOR PROFILE","[ OK ] Operator profile mounted"],["INITIALIZING VISUAL SYSTEMS","[ OK ] Visual systems online"],["OPENING SECURE SESSION","[ READY ] Portfolio session available"]];
+  let step=0;const bootTimer=setInterval(()=>{step++;bar.style.width=(step/bootSteps.length*100)+"%";if(bootSteps[step-1]){bootCopy.textContent=bootSteps[step-1][0];bootLog.textContent=bootSteps[step-1][1]}if(step>=bootSteps.length){clearInterval(bootTimer);setTimeout(()=>boot.classList.add("done"),reduce?0:350)}},reduce?30:420);
+  // Custom cursor with hover targeting; touch devices use native cursor.
+  if(matchMedia("(pointer:fine)").matches){const dot=$("#cursorDot"),ring=$("#cursorRing");let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y;document.addEventListener("mousemove",e=>{x=e.clientX;y=e.clientY;dot.style.opacity=ring.style.opacity=1;dot.style.left=x+"px";dot.style.top=y+"px"});function cursorLoop(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;ring.style.left=rx+"px";ring.style.top=ry+"px";requestAnimationFrame(cursorLoop)}cursorLoop();$$("a,button,[data-node],input").forEach(el=>{el.addEventListener("mouseenter",()=>ring.classList.add("hover"));el.addEventListener("mouseleave",()=>ring.classList.remove("hover"))});document.addEventListener("mousedown",()=>ring.classList.add("click"));document.addEventListener("mouseup",()=>ring.classList.remove("click"))}
+  // Matrix canvas ambience
+  const canvas=$("#matrix"),ctx=canvas.getContext("2d");let drops=[],fontSize=14,cols=0;
+  function matrixResize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0);fontSize=14;cols=Math.ceil(innerWidth/fontSize);drops=Array(cols).fill(1)}
+  matrixResize();addEventListener("resize",matrixResize);
+  let frame=0;function matrixDraw(){if(reduce)return;frame++;if(frame%2===0){ctx.fillStyle="rgba(5,9,7,.075)";ctx.fillRect(0,0,innerWidth,innerHeight);ctx.fillStyle="#72d982";ctx.font=fontSize+"px IBM Plex Mono";for(let i=0;i<drops.length;i++){const char=String.fromCharCode(0x30A0+Math.random()*96);ctx.fillText(char,i*fontSize,drops[i]*fontSize);if(drops[i]*fontSize>innerHeight&&Math.random()>.978)drops[i]=0;drops[i]++}}requestAnimationFrame(matrixDraw)}matrixDraw();
+  // Mobile navigation
+  const menu=$("#menuToggle"),nav=$("#mainNav");menu.addEventListener("click",()=>{const open=menu.getAttribute("aria-expanded")==="true";menu.setAttribute("aria-expanded",String(!open));menu.textContent=open?"[ MENU ]":"[ CLOSE ]";nav.classList.toggle("open",!open)});$$("a",nav).forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.textContent="[ MENU ]"}));
+  // Scroll progress + reveal
+  const progress=$("#scrollProgress");function scrollUpdate(){const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max?scrollY/max*100:0)+"%"}addEventListener("scroll",scrollUpdate,{passive:true});scrollUpdate();
+  if("IntersectionObserver"in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in-view");io.unobserve(e.target)}}),{threshold:.12});$$(".section-heading,.terminal-frame,.network-layout,.soc-dashboard,.case-file,.tool-group,.contact-panel").forEach(el=>el.classList.add("reveal"));$$(".reveal").forEach(el=>io.observe(el))}else $$(".reveal").forEach(el=>el.classList.add("in-view"));
+  // Terminal emulator: intentionally local, harmless commands only.
+  const screen=$("#terminalScreen"),form=$("#terminalForm"),input=$("#terminalInput");const commands=["help","about","skills","projects","network","soc","contact","clear","date"];
+  const responses={
+    help:"AVAILABLE COMMANDS\n  help      show this command list\n  about     operator profile\n  skills    technical toolkit\n  projects  practical case files\n  network   inspect lab topology\n  soc       SOC dashboard information\n  contact   open contact channels\n  date      show local system date\n  clear     clear terminal output",
+    about:"OPERATOR: Yaswanth Bala Sai\nROLE: IT Administration student / CDAC Bengaluru\nFOCUS: Networking, infrastructure and practical cybersecurity\nACADEMIC: CGPA 8.79\nLOCATION: Bengaluru, India",
+    skills:"NETWORK: GNS3, Cisco IOS, EIGRP, ACL, SSH, IPsec VPN\nSECURITY: Wireshark, Wazuh, Zeek, Sysmon, Windows Security Events\nSYSTEMS: Windows Server, Active Directory, Linux, Kali Linux, NGINX, VirtualBox\nADMIN: PowerShell, Bash, command-line troubleshooting",
+    projects:"[001] Site-to-Site IPsec VPN — configured and verified in GNS3\n[002] NGINX reverse proxy/load balancer — configured and tested in VirtualBox\n[003] Lateral Movement Detection System — team project in development\nUse the OPERATIONS section for implementation and validation notes.",
+    network:"LAB MAP: conceptual diagram only. Select nodes in section 02 to inspect the role of the edge router, Windows lab, Linux nodes and planned SOC monitor.",
+    soc:"SOC MONITOR is a front-end demonstration. Metrics and event rows are illustrative UI data. No live SIEM, agents, endpoints or network are connected.",
+    contact:"EMAIL: Nasakayaswanth@gmail.com\nLINKEDIN: linkedin.com/in/yaswanth-bala-sai/\nGITHUB: github.com/YASWANTHNASAKA\nUse the contact panel to open your email client."
+  };
+  function addLine(cls,text){const div=document.createElement("div");div.className=cls;div.textContent=text;screen.append(div);screen.scrollTop=screen.scrollHeight}
+  function runCommand(raw){const cmd=raw.trim().toLowerCase();if(!cmd)return;addLine("term-command","visitor@zerotrace:~$ "+raw);if(cmd==="clear"){screen.innerHTML="";addLine("term-muted","Terminal cleared. Type help to continue.");return}if(cmd==="date"){addLine("term-response",new Date().toString());return}if(responses[cmd]){addLine("term-response",responses[cmd]);return}if(cmd==="sudo"||cmd==="nmap"||cmd==="scan"||cmd==="exploit"){addLine("term-response","This portfolio terminal is a local demo, not a real shell or scanning tool. Try help.");return}addLine("term-response","Command not found: "+cmd+". Type help for available commands.")};
+  form.addEventListener("submit",e=>{e.preventDefault();runCommand(input.value);input.value=""});$$("[data-command]").forEach(b=>b.addEventListener("click",()=>runCommand(b.dataset.command)));
+  // Clickable network node inspector
+  const nodes={
+    internet:["NODE_01","UPLINK / ISP","Represents the upstream network path in the conceptual topology. In the VPN lab, simulated ISP routers provide transit between the two sites.","WAN EDGE","GNS3 · CISCO IOS","CONCEPTUAL"],
+    router:["NODE_02","EDGE ROUTER","Routes traffic between network segments and provides the edge of the lab environment. VPN configuration and routing behaviour are explored in GNS3.","ROUTING / VPN","GNS3 · CISCO IOS","PRACTICAL LAB"],
+    windows:["NODE_03","WINDOWS LAB","Represents the Windows domain environment planned for the lateral-movement detection project, including a domain controller and client systems.","DOMAIN / TELEMETRY","WINDOWS SERVER · SYSMON","PROJECT IN DEVELOPMENT"],
+    linux:["NODE_04","LINUX NODES","Represents the Linux infrastructure lab: an NGINX front end and three backend web servers running in separate VirtualBox VMs.","WEB INFRASTRUCTURE","LINUX · NGINX · VIRTUALBOX","CONFIGURED LAB"],
+    monitor:["NODE_05","SOC MONITOR","Represents the proposed monitoring layer for the team project. Wazuh collects and correlates endpoint telemetry while Zeek adds network visibility.","SECURITY MONITORING","WAZUH · ZEEK · WIRESHARK","PROJECT IN DEVELOPMENT"]
+  };
+  function selectNode(el){const d=nodes[el.dataset.node];if(!d)return;$$(".topo-node").forEach(n=>n.classList.toggle("active",n===el));$("#nodeCode").textContent=d[0];$("#nodeTitle").textContent=d[1];$("#nodeDescription").textContent=d[2];$("#nodeFunction").textContent=d[3];$("#nodeTools").textContent=d[4];$("#nodeContext").textContent=d[5];$("#nodeState").textContent="NODE SELECTED"}
+  $$(".topo-node").forEach(n=>{n.addEventListener("click",()=>selectNode(n));n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectNode(n)}})});
+  // Simulated SOC chart; clearly labelled as demo telemetry.
+  const chart=$("#eventChart"),c=chart.getContext("2d");let chartW=0,chartH=0;function chartDraw(){const dpr=Math.min(devicePixelRatio||1,2),r=chart.getBoundingClientRect();if(!r.width||!r.height)return;chart.width=r.width*dpr;chart.height=r.height*dpr;c.setTransform(dpr,0,0,dpr,0,0);chartW=r.width;chartH=r.height;c.clearRect(0,0,chartW,chartH);for(let y=0;y<5;y++){const yy=10+y*(chartH-25)/4;c.strokeStyle="#1c3021";c.lineWidth=1;c.beginPath();c.moveTo(0,yy);c.lineTo(chartW,yy);c.stroke()}function series(color,base,amp,phase){c.beginPath();for(let x=0;x<=chartW;x+=3){const v=base+Math.sin(x*.035+phase)*amp+Math.sin(x*.11+phase)*amp*.25+Math.sin(x*.008+phase)*amp*.3;const y=chartH-15-v;if(x===0)c.moveTo(x,y);else c.lineTo(x,y)}c.strokeStyle=color;c.lineWidth=1.7;c.shadowColor=color;c.shadowBlur=7;c.stroke();c.shadowBlur=0}series("#a5ff62",chartH*.42,chartH*.14,0);series("#4b9bce",chartH*.65,chartH*.09,2.3)}
+  chartDraw();addEventListener("resize",chartDraw);if("ResizeObserver"in window)new ResizeObserver(chartDraw).observe(chart);
+  // Clock is a local display clock only.
+  const clock=$("#socClock");function updateClock(){clock.textContent=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date())+" IST"}updateClock();setInterval(updateClock,1000);
+  // Copy email
+  $("#copyContact").addEventListener("click",async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText("Nasakayaswanth@gmail.com");b.innerHTML="EMAIL COPIED <span>✓</span>"}catch{b.innerHTML="NASAKAYASWANTH@GMAIL.COM <span>↗</span>"}});
+})();
