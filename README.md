@@ -1,57 +1,33 @@
-# Hi, I'm Yaswanth 👋
+# ZERO TRACE — Yaswanth Bala Sai
 
-### Cybersecurity Enthusiast | Security Learner | C-DAC PGCP-ITISS
+A custom static portfolio focused on IT administration, networking, infrastructure and practical cybersecurity.
 
-I'm a Computer Science graduate specializing in Cyber Security, currently pursuing C-DAC PGCP-ITISS. I'm passionate about cybersecurity and continuously developing my technical and practical security skills.
+## Portfolio experience
+- Interactive local terminal with a small allow-listed command set
+- Clickable SVG conceptual network topology
+- Simulated SOC dashboard with clearly labelled illustrative data
+- Project case studies describing completed labs and an ongoing team project
+- Custom desktop cursor, canvas ambience, responsive navigation and motion effects
+- Reduced-motion support and mobile-friendly layouts
 
-### 🎯 Areas of Interest
-- Cybersecurity and Information Security
-- Web Application Security
-- Network Security
-- Vulnerability Assessment and Penetration Testing (VAPT)
-- Security Operations and Defensive Security
+## Technology
+- Semantic HTML
+- Modern CSS
+- Vanilla JavaScript
+- SVG and Canvas
+- GitHub Pages / GitHub Actions
 
-### 🛠️ Technical Skills
-- **Programming:** Python
-- **Operating Systems:** Linux, Windows
-- **Security Tools:** Burp Suite, Kali Linux
-- **Core Concepts:** Networking, Active Directory, Web Security
+No framework build step, package installation, backend or API keys are required.
 
-### 🏆 TryHackMe Achievements
-- Ranked in the Top 3%
-- Completed 130+ hands-on security labs
-- Maintained a 500+ day learning streak
-- Practiced web exploitation, network scanning, and privilege escalation
+## Run locally
+Open `index.html` in a browser, or serve the repository root with any static web server.
 
-### 🚀 Projects
+## Accuracy and safety notes
+- The terminal is a local portfolio command simulator, not an operating-system shell.
+- The SOC dashboard is illustrative UI data. It is not connected to a SIEM, agents, endpoints or a production network.
+- The network map is a conceptual diagram, not a live topology.
+- The lateral-movement detection project is marked in development. Planned architecture and detection focus are not presented as completed production detections.
+- Project descriptions reflect reported practical work: a GNS3 site-to-site IPsec VPN, a VirtualBox NGINX reverse-proxy/load-balancer lab, and an ongoing SOC team project.
 
-**1. Web Vulnerability Scanner**
-
-A Python and Flask-based web application designed to identify common web vulnerabilities, including SQL Injection (SQLi) and Cross-Site Scripting (XSS). Features include automated testing, scan progress tracking, vulnerability details, and downloadable HTML reports.
-
-[View Project](https://github.com/YASWANTHNASAKA/web-vulnerability-scanner)
-
-**2. Ethara App – Full-Stack To-Do Application**
-
-A full-stack task management application developed with AI assistance as part of my exploration of application development.
-
-[View Project](https://github.com/YASWANTHNASAKA/ethara-app)
-
-### 📜 Certifications
-- Google Cybersecurity Certificate
-- Juniper Networks JNCIA-Junos (JNCIA-Junos 105)
-- PMKVY – Software Engineering
-
-### 🌱 Currently Learning
-- Cybersecurity concepts and practical security techniques
-- Network and system security
-- Web application security
-- Hands-on security labs and CTF challenges
-
-### 🤝 Connect With Me
-- [LinkedIn](https://www.linkedin.com/in/yaswanth-bala-sai/)
-- [GitHub](https://github.com/YASWANTHNASAKA)
-
----
-
-*Always learning. Always exploring. Always improving.*
+## Deployment
+GitHub Pages publishes the repository through the workflow in `.github/workflows/pages.yml`. Commits to `main` trigger deployment.
